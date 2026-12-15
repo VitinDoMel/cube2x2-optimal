@@ -84,11 +84,15 @@ def main():
     radius = min(4, max(map(len, scrambles)))
     distances = near_solved(solved, all_turns, radius)
     answers = []
+    cache = {}
     for scramble in scrambles:
         state = solved
         for move in scramble:
             state = moves[move](state)
-        answer = distance(state, all_turns, distances, radius, len(scramble))
+        answer = cache.get(state)
+        if answer is None:
+            answer = distance(state, all_turns, distances, radius, len(scramble))
+            cache[state] = answer
         answers.append(str(answer))
 
     with open(os.path.join(output_dir, name[:-3] + ".out"), "w", newline="\n") as stream:
